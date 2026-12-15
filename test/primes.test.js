@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { sieve } from '../src/primes/sieve.js';
-import { trialDivision } from '../src/primes/trialDivision.js';
+import { sieve } from '../src/sieve.js';
+import { trialDivision } from '../src/trialDivision.js';
 
 const firstTen = [2, 3, 5, 7, 11, 13, 17, 19, 23, 29];
 

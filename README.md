@@ -1,117 +1,88 @@
 # Prime Tables
 
-A Node.js command-line tool that prints the first N prime numbers in ascending
-order. Choose between trial division and the Sieve of Eratosthenes.
+A Node.js CLI that prints a multiplication table for the first N primes.
 
 ## Run locally
 
-The project uses JavaScript ES modules and has no external dependencies.
-Run from the repository root with Node.js and npm (tested with Node.js 24).
+From the repository root, run the following command with Node.js and npm.
+Tested with Node.js 24. No external dependencies are required.
 
 ```sh
 npm start -- 10
-npm start -- 10 trial
-npm start -- 10 sieve
 ```
-
-All three commands print the same sequence.
 
 ```text
-2 3 5 7 11 13 17 19 23 29
+|    |  2 |  3 |   5 |   7 |  11 |  13 |  17 |  19 |  23 |  29 |
+|  2 |  4 |  6 |  10 |  14 |  22 |  26 |  34 |  38 |  46 |  58 |
+|  3 |  6 |  9 |  15 |  21 |  33 |  39 |  51 |  57 |  69 |  87 |
+|  5 | 10 | 15 |  25 |  35 |  55 |  65 |  85 |  95 | 115 | 145 |
+|  7 | 14 | 21 |  35 |  49 |  77 |  91 | 119 | 133 | 161 | 203 |
+| 11 | 22 | 33 |  55 |  77 | 121 | 143 | 187 | 209 | 253 | 319 |
+| 13 | 26 | 39 |  65 |  91 | 143 | 169 | 221 | 247 | 299 | 377 |
+| 17 | 34 | 51 |  85 | 119 | 187 | 221 | 289 | 323 | 391 | 493 |
+| 19 | 38 | 57 |  95 | 133 | 209 | 247 | 323 | 361 | 437 | 551 |
+| 23 | 46 | 69 | 115 | 161 | 253 | 299 | 391 | 437 | 529 | 667 |
+| 29 | 58 | 87 | 145 | 203 | 319 | 377 | 493 | 551 | 667 | 841 |
 ```
 
-N is a count, so asking for 10 primes takes us past 10. Supply a positive
-integer in decimal digits within JavaScript's safe integer range. The optional
-second argument selects the algorithm. The sieve is the default.
-Invalid arguments print usage to standard error and set exit code 1.
+The default algorithm is the Sieve of Eratosthenes. To choose explicitly,
+run `npm start -- 10 trial` or `npm start -- 10 sieve`.
 
-For just the numbers without npm's script banner, use `node src/index.js 10 sieve`.
-Large requests are limited by available memory, array sizes and the length of
-the output string.
+Enter a whole number from 1 to 1,000. I capped the CLI at 1,000 because
+that already produces one million products and about 11 MB of text.
+For a wide table, save the output with `node src/index.js 100 > table.txt`
+and open it with line wrapping off.
 
-## Testing
+## Tests
 
-Run the tests with Node's built-in test runner or include a coverage report.
-
-```sh
-npm test
-npm run coverage
-```
-
-Both generators run against the same expected results. The tests cover the
-minimum count, the sieve's change of bound at N = 6, the first ten primes,
-the perfect square 49 and known prime positions up to 100,000.
-
-The CLI tests run the application as a separate process. They check output
-with the default and both explicit algorithm choices, then verify that invalid
-arguments produce a usage message on standard error and exit code 1.
-
-## Benchmark
-
-Run `npm run benchmark` to compare the two generators. For each count, the
-script checks that both return the same sequence of the requested length.
-It then gives each generator three warm-up calls and times nine individual
-calls. The middle time after sorting is the median, which limits the impact
-of unusually slow calls. The timing excludes validation and printing.
-
-One run on Node.js 24.13.0 with an AMD Ryzen 7 7700X produced these results.
-
-| Primes | Trial division (ms) | Sieve (ms) |
-| ---: | ---: | ---: |
-| 10 | 0.0008 | 0.0013 |
-| 100 | 0.0064 | 0.0151 |
-| 1,000 | 0.0723 | 0.0331 |
-| 10,000 | 1.3266 | 0.2501 |
-| 100,000 | 30.3024 | 3.3504 |
-| 1,000,000 | 773.2981 | 44.1997 |
-
-![Median generation time on logarithmic axes. The sieve leads at every sampled count from 1,000 onwards.](docs/benchmark.svg)
-
-The sieve is the default. At one million primes it took about 44 ms compared
-with 773 ms for trial division. Trial division uses less working memory and
-was quicker at the two smallest counts. Single-call timings at that scale
-are sensitive to timer overhead and runtime optimisation, so these results
-do not establish an exact switching point.
+Run `npm test` or `npm run coverage`. Both generators run against the same
+known prime sequences. The CLI tests check the exact N = 3 example,
+both input limits and invalid arguments.
 
 ## Design decisions
 
-The CLI handles argument validation, algorithm selection and printing. Both
-generators accept a validated count and return an array of exactly N consecutive
-primes, starting at 2 in ascending order. Passing around a function with the
-signature `generatePrimes(n) => number[]` keeps the rest of the application
-independent of how the primes were found.
+Both generators take a count and return the first N primes in ascending order.
+The CLI selects one function and passes its result to the same table formatter.
 
-### Trial division
+- [Trial division](src/trialDivision.js) checks odd candidates against known
+  primes up to the square root. It reuses the output array as its divisor list.
+- [The sieve](src/sieve.js) marks multiples of each prime p starting at p².
+  Smaller multiples have already been marked. To allocate the array once,
+  it uses the [Rosser–Schoenfeld upper bound (3.13)](https://projecteuclid.org/journals/illinois-journal-of-mathematics/volume-6/issue-1/Approximate-formulas-for-some-functions-of-prime-numbers/10.1215/ijm/1255631807.pdf#page=6)
+  of N(ln N + ln ln N) for N ≥ 6. For smaller counts, 11 covers the first five primes.
 
-[Trial division](src/primes/trialDivision.js) starts with 2 and checks only odd
-candidates. It reuses the primes already found as possible divisors, skipping 2.
-Every composite has a prime factor at most equal to its square root, so we can
-stop once the divisor squared exceeds the candidate. Equality matters here.
-For example, 49 must still be tested against 7.
+### Why the sieve is the default
 
-This approach stops naturally at N primes and uses constant working space
-beyond the returned array. As candidates grow, checking them individually
-requires more divisibility tests.
+Run `npm run benchmark` to compare prime generation alone. After three
+warm-up calls, the script reports the median of nine calls per algorithm
+and count. The sieve was faster at every sampled count from 1,000 onwards
+on Node.js 24.13.0 with an AMD Ryzen 7 7700X. At 10 and 100, trial division
+was faster by less than a hundredth of a millisecond.
 
-### Sieve of Eratosthenes
+![Median prime generation times for six counts from 10 to one million](docs/benchmark.svg)
 
-[The sieve](src/primes/sieve.js) uses a `Uint8Array` with one byte per index
-to mark composites. For each unmarked prime p, marking begins at p² because
-smaller multiples already have a smaller prime factor. Once p² exceeds the
-limit, all composites have been marked. A final scan collects the first N primes.
+## What I'm pleased with
 
-The sieve needs a numerical limit before it can allocate memory. The prime
-number theorem suggests N ln N as a first approximation to the Nth prime,
-but that can leave the sieve short. For N = 1,000 it predicts about 6,908,
-while the 1,000th prime is 7,919.
+I'm particularly pleased that the two prime generators are interchangeable.
+Giving them the same interface let me run both against the same expected
+results and benchmark them independently to choose a default.
 
-For N ≥ 6, [Rosser and Schoenfeld (1962), p. 69, inequality (3.13)](https://projecteuclid.org/journals/illinois-journal-of-mathematics/volume-6/issue-1/Approximate-formulas-for-some-functions-of-prime-numbers/10.1215/ijm/1255631807.pdf#page=6)
-give a proven upper bound, where ln denotes the natural logarithm.
+I'm also pleased with how the [table generator](src/multiplicationTable.js)
+keeps columns aligned without storing the whole grid. Multiplying each column
+header by the largest factor gives its widest product. That lets me calculate
+the widths up front and print one row at a time.
 
-> pₙ < N (ln N + ln ln N)
+I used Node.js's built-in test runner and timing tools, so the whole project
+runs without external dependencies.
 
-Rounding up gives a limit of 8,841 for N = 1,000. For smaller counts below
-6, a limit of 11 covers the first five primes. This trades some unused space
-for a single allocation and avoids repeating the sieve with a larger limit.
-For a limit M, the sieve takes O(M log log M) time and O(M) auxiliary space,
-where M grows as O(N log N).
+## With more time
+
+I'd add CSV output so larger tables could be opened in a spreadsheet without
+having to scroll through wrapped terminal lines.
+
+I'd also explore more efficient ways to generate and write larger tables,
+given that doubling the number of primes quadruples the number of products.
+
+Finally, I'd compare memory usage alongside execution time. The sieve uses
+extra memory to mark composite numbers, and I'd like to quantify how much
+memory that speed advantage costs as the number of primes grows.

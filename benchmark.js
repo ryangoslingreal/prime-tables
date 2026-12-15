@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { cpus } from 'node:os';
 import { performance } from 'node:perf_hooks';
-import { sieve } from './src/primes/sieve.js';
-import { trialDivision } from './src/primes/trialDivision.js';
+import { sieve } from './src/sieve.js';
+import { trialDivision } from './src/trialDivision.js';
 
 const counts = [10, 100, 1000, 10_000, 100_000, 1_000_000];
 
