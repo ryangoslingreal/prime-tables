@@ -18,6 +18,12 @@ for (const generatePrimes of [trialDivision, sieve]) {
       assert.deepEqual(generatePrimes(16).slice(-2), [47, 53]);
     });
 
+    it('returns the known 100,000th prime for a benchmark-sized input', () => {
+      const primes = generatePrimes(100_000);
+      assert.equal(primes.length, 100_000);
+      assert.equal(primes.at(-1), 1_299_709);
+    });
+
     it('returns 1,000 primes ending at 7,919', () => {
       const primes = generatePrimes(1000);
       assert.equal(primes.length, 1000);

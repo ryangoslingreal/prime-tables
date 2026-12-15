@@ -22,7 +22,7 @@ All three commands print the same sequence.
 
 N is a count, so asking for 10 primes takes us past 10. Supply a positive
 integer in decimal digits within JavaScript's safe integer range. The optional
-second argument selects the algorithm. Trial division is the default.
+second argument selects the algorithm. The sieve is the default.
 Invalid arguments print usage to standard error and set exit code 1.
 
 For just the numbers without npm's script banner, use `node src/index.js 10 sieve`.
@@ -40,11 +40,38 @@ npm run coverage
 
 Both generators run against the same expected results. The tests cover the
 minimum count, the sieve's change of bound at N = 6, the first ten primes,
-the perfect square 49 and the 1,000th prime.
+the perfect square 49 and known prime positions up to 100,000.
 
 The CLI tests run the application as a separate process. They check output
 with the default and both explicit algorithm choices, then verify that invalid
 arguments produce a usage message on standard error and exit code 1.
+
+## Benchmark
+
+Run `npm run benchmark` to compare the two generators. For each count, the
+script checks that both return the same sequence of the requested length.
+It then gives each generator three warm-up calls and times nine individual
+calls. The middle time after sorting is the median, which limits the impact
+of unusually slow calls. The timing excludes validation and printing.
+
+One run on Node.js 24.13.0 with an AMD Ryzen 7 7700X produced these results.
+
+| Primes | Trial division (ms) | Sieve (ms) |
+| ---: | ---: | ---: |
+| 10 | 0.0008 | 0.0013 |
+| 100 | 0.0064 | 0.0151 |
+| 1,000 | 0.0723 | 0.0331 |
+| 10,000 | 1.3266 | 0.2501 |
+| 100,000 | 30.3024 | 3.3504 |
+| 1,000,000 | 773.2981 | 44.1997 |
+
+![Median generation time on logarithmic axes. The sieve leads at every sampled count from 1,000 onwards.](docs/benchmark.svg)
+
+The sieve is the default. At one million primes it took about 44 ms compared
+with 773 ms for trial division. Trial division uses less working memory and
+was quicker at the two smallest counts. Single-call timings at that scale
+are sensitive to timer overhead and runtime optimisation, so these results
+do not establish an exact switching point.
 
 ## Design decisions
 

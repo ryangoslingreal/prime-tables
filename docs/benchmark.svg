@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 400" font-family="Segoe UI, sans-serif" font-size="14" fill="#193348">
+<title>Median prime generation time in milliseconds by prime count, both axes logarithmic</title>
+<rect width="820" height="400" fill="#f8fafc"/>
+<text x="28" y="35" font-size="20" font-weight="600">Median generation time (ms)</text>
+<text x="28" y="58">Each tick represents a tenfold increase.</text>
+<path stroke="#d6dfe5" d="M95 80h650"/><text x="83" y="85" text-anchor="end">1,000</text>
+<path stroke="#d6dfe5" d="M95 115h650"/><text x="83" y="120" text-anchor="end">100</text>
+<path stroke="#d6dfe5" d="M95 150h650"/><text x="83" y="155" text-anchor="end">10</text>
+<path stroke="#d6dfe5" d="M95 185h650"/><text x="83" y="190" text-anchor="end">1</text>
+<path stroke="#d6dfe5" d="M95 220h650"/><text x="83" y="225" text-anchor="end">0.1</text>
+<path stroke="#d6dfe5" d="M95 255h650"/><text x="83" y="260" text-anchor="end">0.01</text>
+<path stroke="#d6dfe5" d="M95 290h650"/><text x="83" y="295" text-anchor="end">0.001</text>
+<path stroke="#d6dfe5" d="M95 325h650"/><text x="83" y="330" text-anchor="end">0.0001</text>
+<text x="95" y="351" text-anchor="middle">10</text>
+<text x="225" y="351" text-anchor="middle">100</text>
+<text x="355" y="351" text-anchor="middle">1,000</text>
+<text x="485" y="351" text-anchor="middle">10,000</text>
+<text x="615" y="351" text-anchor="middle">100,000</text>
+<text x="745" y="351" text-anchor="middle">1,000,000</text>
+<text x="507" y="39" fill="#b34506" font-weight="600">Trial division</text>
+<polyline stroke="#b34506" stroke-width="3" fill="none" points="95,293.39 225,261.78 355,224.93 485,180.70 615,133.15 745,83.91"/>
+<circle cx="95" cy="293.39" r="5" fill="#b34506"/>
+<circle cx="225" cy="261.78" r="5" fill="#b34506"/>
+<circle cx="355" cy="224.93" r="5" fill="#b34506"/>
+<circle cx="485" cy="180.70" r="5" fill="#b34506"/>
+<circle cx="615" cy="133.15" r="5" fill="#b34506"/>
+<circle cx="745" cy="83.91" r="5" fill="#b34506"/>
+<circle cx="492" cy="34" r="5" fill="#b34506"/>
+<text x="675" y="39" fill="#006883" font-weight="600">Sieve</text>
+<polyline stroke="#006883" stroke-width="3" fill="none" points="95,286.01 225,248.74 355,236.81 485,206.07 615,166.62 745,127.41"/>
+<rect x="90" y="281.01" width="10" height="10" fill="#006883"/>
+<rect x="220" y="243.74" width="10" height="10" fill="#006883"/>
+<rect x="350" y="231.81" width="10" height="10" fill="#006883"/>
+<rect x="480" y="201.07" width="10" height="10" fill="#006883"/>
+<rect x="610" y="161.62" width="10" height="10" fill="#006883"/>
+<rect x="740" y="122.41" width="10" height="10" fill="#006883"/>
+<rect x="655" y="29" width="10" height="10" fill="#006883"/>
+<text x="420" y="383" text-anchor="middle">Number of primes</text></svg>

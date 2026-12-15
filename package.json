@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "start": "node src/index.js",
+    "benchmark": "node benchmark.js",
     "test": "node --test",
     "coverage": "node --test --experimental-test-coverage"
   }
